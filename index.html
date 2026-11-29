@@ -2,3 +2,363 @@
 <html lang="bn">
 <head>  
   <meta name="google-site-verification" content="y8aIUU3ECZBfsGhjSakq1Ub7m87XymD-qdpIOwmJafw" />
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigitalBoost BD - ইভেন্ট ও ইউজার পোর্টাল</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f4f6f9; color: #222; }
+    header {
+      background: #b91c1c; color: #fff; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: #fff; border-radius: 10px; padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px;
+    }
+    h2, h3 { margin-top: 0; }
+    input, textarea, button {
+      width: 100%; padding: 10px 12px; margin: 8px 0;
+      border-radius: 6px; border: 1px solid #ccc; font-size: 15px;
+    }
+    button {
+      background: #b91c1c; color: #fff; border: none; cursor: pointer; font-weight: bold;
+    }
+    button:hover { background: #991b1b; }
+    button.secondary { background: #374151; }
+    button.secondary:hover { background: #1f2937; }
+    button.danger { background: #dc2626; width: auto; padding: 6px 12px; font-size: 13px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .tabs button { margin: 0; }
+    .hidden { display: none; }
+    .msg { padding: 10px; border-radius: 6px; margin: 10px 0; font-size: 14px; }
+    .error { background: #fee2e2; color: #991b1b; }
+    .success { background: #dcfce7; color: #166534; }
+    .event-item {
+      border: 1px solid #e5e7eb; border-left: 4px solid #b91c1c;
+      border-radius: 8px; padding: 14px; margin-bottom: 12px; background: #fafafa;
+    }
+    .event-date { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+    .whatsapp-fab {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #16a34a; color: #fff; text-decoration: none;
+      padding: 12px 18px; border-radius: 50px; font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 999;
+    }
+    .whatsapp-fab:hover { background: #15803d; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .top-actions button { width: auto; margin: 0; padding: 8px 14px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>DigitalBoost BD</h1>
+    <div id="userBar" class="top-actions hidden">
+      <span id="currentUserLabel"></span>
+      <button class="secondary" onclick="logout()">লগআউট</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- লগইন ও রেজিস্ট্রেশন সেকশন -->
+    <div id="authSection" class="card">
+      <div class="tabs">
+        <button id="loginTabBtn" onclick="switchTab('login')">লগইন</button>
+        <button id="registerTabBtn" class="secondary" onclick="switchTab('register')">রেজিস্ট্রেশন</button>
+      </div>
+
+      <div id="authMessage" class="msg hidden"></div>
+
+      <!-- লগইন ফর্ম -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <h2>অ্যাকাউন্টে লগইন করুন</h2>
+        <label>জিমেইল (Gmail)</label>
+        <input type="email" id="loginEmail" required placeholder="example@gmail.com" />
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="loginPassword" required placeholder="পাসওয়ার্ড লিখুন" />
+        <button type="submit">লগইন করুন</button>
+      </form>
+
+      <!-- রেজিস্ট্রেশন ফর্ম -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <h2>নতুন অ্যাকাউন্ট রেজিস্ট্রেশন</h2>
+        <label>জিমেইল (Gmail)</label>
+        <input type="email" id="regEmail" required placeholder="আপনার জিমেইল লিখুন" />
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="regPassword" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন" />
+        <button type="submit">রেজিস্ট্রেশন সম্পন্ন করুন</button>
+      </form>
+    </div>
+
+    <!-- লগইন করার পর মূল অ্যাপ ভিউ -->
+    <div id="appSection" class="hidden">
+      <!-- শুধুমাত্র অ্যাডমিনের প্যানেল -->
+      <div id="adminPanel" class="card hidden">
+        <h2>অ্যাডমিন প্যানেল — নতুন ইভেন্ট যোগ করুন</h2>
+        <div id="adminMessage" class="msg hidden"></div>
+        <form onsubmit="handleAddEvent(event)">
+          <label>ইভেন্টের শিরোনাম</label>
+          <input type="text" id="eventTitle" required placeholder="যেমন: নতুন অফার বা বিশেষ ইভেন্ট" />
+          <label>ইভেন্টের তারিখ</label>
+          <input type="date" id="eventDate" required />
+          <label>বিস্তারিত বিবরণ</label>
+          <textarea id="eventDesc" rows="3" required placeholder="ইভেন্ট সম্পর্কে বিস্তারিত লিখুন..."></textarea>
+          <button type="submit">নতুন ইভেন্ট প্রকাশ করুন</button>
+        </form>
+      </div>
+
+      <!-- ইভেন্ট তালিকা -->
+      <div class="card">
+        <h2>চলমান ও আসন্ন ইভেন্টসমূহ</h2>
+        <div id="eventsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp সাপোর্ট বাটন -->
+  <a
+    class="whatsapp-fab"
+    href="https://wa.me/8801349020335?text=%E0%A6%B9%E0%A6%BE%E0%A6%87%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BE%E0%A6%B0%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A7%81%20%E0%A6%B9%E0%A7%87%E0%A6%B2%E0%A7%8D%E0%A6%AA%20%E0%A6%B2%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A7%87%E0%A5%A4"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    WhatsApp Help: 01349020335
+  </a>
+
+  <script>
+    const ADMIN_EMAIL = "m34584238@gmail.com";
+    const ADMIN_PASSWORD = "@KhRfB32";
+
+    const USERS_KEY = "dbb_users_v1";
+    const SESSION_KEY = "dbb_session_v1";
+    const EVENTS_KEY = "dbb_events_v1";
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getEvents() {
+      const stored = JSON.parse(localStorage.getItem(EVENTS_KEY) || "null");
+      if (stored) return stored;
+      const initialEvents = [
+        {
+          id: Date.now(),
+          title: "DigitalBoost BD-তে স্বাগতম",
+          date: "2026-11-30",
+          desc: "নতুন সব ইভেন্ট ও আপডেট এখানে নিয়মিত প্রকাশ করা হবে।"
+        }
+      ];
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(initialEvents));
+      return initialEvents;
+    }
+
+    function saveEvents(events) {
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
+    }
+
+    function showAuthMsg(text, isError = true) {
+      const el = document.getElementById("authMessage");
+      el.textContent = text;
+      el.className = "msg " + (isError ? "error" : "success");
+      el.classList.remove("hidden");
+    }
+
+    function hideAuthMsg() {
+      document.getElementById("authMessage").classList.add("hidden");
+    }
+
+    function switchTab(tab) {
+      hideAuthMsg();
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const loginBtn = document.getElementById("loginTabBtn");
+      const regBtn = document.getElementById("registerTabBtn");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        loginBtn.classList.remove("secondary");
+        regBtn.classList.add("secondary");
+      } else {
+        loginForm.classList.add("hidden");
+        registerForm.classList.remove("hidden");
+        regBtn.classList.remove("secondary");
+        loginBtn.classList.add("secondary");
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      hideAuthMsg();
+
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+
+      if (email === ADMIN_EMAIL.toLowerCase()) {
+        showAuthMsg("এই ইমেইলটি অ্যাডমিনের জন্য সংরক্ষিত। সাধারণ ইউজার হিসেবে রেজিস্ট্রেশন করা যাবে না।");
+        return;
+      }
+
+      const users = getUsers();
+      const exists = users.some((u) => u.email === email);
+      if (exists) {
+        showAuthMsg("এই জিমেইল দিয়ে আগেই রেজিস্ট্রেশন করা হয়েছে। অনুগ্রহ করে লগইন করুন।");
+        return;
+      }
+
+      users.push({ email, password, role: "user" });
+      saveUsers(users);
+
+      document.getElementById("registerForm").reset();
+      switchTab("login");
+      showAuthMsg("রেজিস্ট্রেশন সফল হয়েছে! এখন আপনার জিমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।", false);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      hideAuthMsg();
+
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      // অ্যাডমিন চেক
+      if (email === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+        const session = { email: ADMIN_EMAIL, role: "admin" };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        document.getElementById("loginForm").reset();
+        renderApp();
+        return;
+      }
+
+      // সাধারণ ইউজার চেক
+      const users = getUsers();
+      const matchedUser = users.find((u) => u.email === email && u.password === password);
+
+      if (!matchedUser) {
+        showAuthMsg("জিমেইল বা পাসওয়ার্ড সঠিক নয়। রেজিস্ট্রেশন না করা থাকলে আগে রেজিস্ট্রেশন করুন।");
+        return;
+      }
+
+      const session = { email: matchedUser.email, role: "user" };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      document.getElementById("loginForm").reset();
+      renderApp();
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      renderApp();
+    }
+
+    function handleAddEvent(e) {
+      e.preventDefault();
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!session || session.role !== "admin") return;
+
+      const title = document.getElementById("eventTitle").value.trim();
+      const date = document.getElementById("eventDate").value;
+      const desc = document.getElementById("eventDesc").value.trim();
+
+      const events = getEvents();
+      events.unshift({
+        id: Date.now(),
+        title,
+        date,
+        desc
+      });
+      saveEvents(events);
+
+      e.target.reset();
+      const msg = document.getElementById("adminMessage");
+      msg.textContent = "নতুন ইভেন্ট সফলভাবে যুক্ত হয়েছে!";
+      msg.className = "msg success";
+      msg.classList.remove("hidden");
+
+      renderEvents(true);
+    }
+
+    function deleteEvent(id) {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!session || session.role !== "admin") return;
+
+      const events = getEvents().filter((ev) => ev.id !== id);
+      saveEvents(events);
+      renderEvents(true);
+    }
+
+    function renderEvents(isAdmin) {
+      const listEl = document.getElementById("eventsList");
+      const events = getEvents();
+
+      if (events.length === 0) {
+        listEl.innerHTML = "<p>বর্তমানে কোনো ইভেন্ট নেই।</p>";
+        return;
+      }
+
+      listEl.innerHTML = events
+        .map(
+          (ev) => `
+          <div class="event-item">
+            <div class="event-date">তারিখ: ${escapeHtml(ev.date)}</div>
+            <h3>${escapeHtml(ev.title)}</h3>
+            <p>${escapeHtml(ev.desc)}</p>
+            ${isAdmin ? `<button class="danger" onclick="deleteEvent(${ev.id})">মুছে ফেলুন</button>` : ""}
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderApp() {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      const authSection = document.getElementById("authSection");
+      const appSection = document.getElementById("appSection");
+      const adminPanel = document.getElementById("adminPanel");
+      const userBar = document.getElementById("userBar");
+      const userLabel = document.getElementById("currentUserLabel");
+
+      if (!session) {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userBar.classList.add("hidden");
+        return;
+      }
+
+      authSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      userBar.classList.remove("hidden");
+
+      const isAdmin = session.role === "admin";
+      userLabel.textContent = isAdmin ? `অ্যাডমিন: ${session.email}` : `ইউজার: ${session.email}`;
+
+      if (isAdmin) {
+        adminPanel.classList.remove("hidden");
+      } else {
+        adminPanel.classList.add("hidden");
+      }
+
+      renderEvents(isAdmin);
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
